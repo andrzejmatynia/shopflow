@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
-from .entities import Order, Customer
+from .entities import Order, Customer, OrderPlaced
+
 
 class IOrderRepository(ABC):
     @abstractmethod
@@ -14,10 +15,26 @@ class IOrderRepository(ABC):
     def get_customer(self, customer_id: str) -> Customer:
         pass
 
-class INotificationSender(ABC):
+
+class IOrderObserver(ABC):
     @abstractmethod
-    def send_confirmation(self, email: str, order_id: str) -> None:
+    def update(self, event: OrderPlaced) -> None:
         pass
+
+
+class IOrderEventPublisher(ABC):
+    @abstractmethod
+    def subscribe(self, observer: IOrderObserver) -> None:
+        pass
+
+    @abstractmethod
+    def unsubscribe(self, observer: IOrderObserver) -> None:
+        pass
+
+    @abstractmethod
+    def notify(self, event: OrderPlaced) -> None:
+        pass
+
 
 class IPaymentProcessor(ABC):
     @abstractmethod
