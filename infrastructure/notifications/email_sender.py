@@ -1,6 +1,8 @@
-from domain.interfaces import INotificationSender
+from domain.entities import OrderPlaced
+from domain.interfaces import IOrderObserver
 
-class EmailSender(INotificationSender):
-    def send_confirmation(self, email: str, order_id: str) -> None:
+
+class EmailSender(IOrderObserver):
+    def update(self, event: OrderPlaced) -> None:
         # In production, integrate with SMTP or a service like SendGrid
-        print(f"[EMAIL] Sent to {email}: Order {order_id} confirmed!")
+        print(f"[EMAIL] Sent to {event.customer_email}: Order {event.order_id} confirmed!")
