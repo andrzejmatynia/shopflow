@@ -1,15 +1,16 @@
-from domain.entities import Order, OrderItem
-from domain.interfaces import IOrderRepository, INotificationSender
 import uuid
+from domain.entities import Order, OrderItem, OrderPlaced
+from domain.interfaces import IOrderRepository, IOrderEventPublisher
+
 
 class PlaceOrderUseCase:
     def __init__(
         self,
         order_repo: IOrderRepository,
-        notifier: INotificationSender
+        event_publisher: IOrderEventPublisher,
     ):
         self.order_repo = order_repo
-        self.notifier = notifier
+        self.event_publisher = event_publisher
 
     def execute(self, customer_id: str, items: list[dict]) -> str:
         # Validate stock for each item
@@ -23,8 +24,14 @@ class PlaceOrderUseCase:
         order = Order(order_id, customer_id, order_items)
         self.order_repo.save_order(order)
 
-        # Notify using customer email from separate aggregate
+        # Publish domain event to all subscribed observers
         customer = self.order_repo.get_customer(customer_id)
-        self.notifier.send_confirmation(customer.email, order_id)
+        event = OrderPlaced(
+            order_id=order_id,
+            customer_id=customer_id,
+            customer_email=customer.email,
+            items=order_items,
+        )
+        self.event_publisher.notify(event)
 
         return order_id
