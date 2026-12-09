@@ -1,5 +1,7 @@
-from domain.interfaces import INotificationSender
+from domain.entities import OrderPlaced
+from domain.interfaces import IOrderObserver
 
-class SmsSender(INotificationSender):
-    def send_confirmation(self, email: str, order_id: str) -> None:
-        print(f"[SMS] Sent confirmation for order {order_id}")
+
+class SmsSender(IOrderObserver):
+    def update(self, event: OrderPlaced) -> None:
+        print(f"[SMS] Sent confirmation for order {event.order_id}")
